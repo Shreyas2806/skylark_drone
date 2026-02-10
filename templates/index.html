@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skylark Drones - Operations Coordinator AI Agent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .container {
+            display: flex;
+            width: 90%;
+            max-width: 1400px;
+            height: 90vh;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 25%;
+            background: #f8f9fa;
+            border-right: 1px solid #e0e0e0;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .sidebar h3 {
+            margin-bottom: 15px;
+            color: #667eea;
+            font-size: 14px;
+            text-transform: uppercase;
+        }
+        
+        .sidebar-section {
+            margin-bottom: 20px;
+        }
+        
+        .sidebar-item {
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+        
+        .sidebar-item:hover {
+            background: #e8f0fe;
+            border-left-color: #667eea;
+        }
+        
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .chat-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            display: flex;
+            animation: slideIn 0.3s ease-in-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        
+        .user .message-content {
+            background: #667eea;
+            color: white;
+        }
+        
+        .agent .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        #messageInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        #messageInput:focus {
+            border-color: #667eea;
+        }
+        
+        #sendBtn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+        
+        #sendBtn:hover {
+            transform: scale(1.05);
+        }
+        
+        #sendBtn:active {
+            transform: scale(0.95);
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .stats {
+            padding: 10px;
+            background: #e8f0fe;
+            border-radius: 6px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="sidebar-section">
+                <h3>📋 Roster Management</h3>
+                <div class="sidebar-item" onclick="insertPrompt('Find available pilots with mapping skill in Bangalore')">Available Pilots</div>
+                <div class="sidebar-item" onclick="insertPrompt('What is the status of pilot Arjun?')">Check Pilot Status</div>
+                <div class="sidebar-item" onclick="insertPrompt('Update Neha status to Available')">Update Pilot Status</div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>🚁 Drone Inventory</h3>
+                <div class="sidebar-item" onclick="insertPrompt('Find available drones with LiDAR capability in Bangalore')">Find Drones</div>
+                <div class="sidebar-item" onclick="insertPrompt('Show all drone assignments')">Drone Status</div>
+                <div class="sidebar-item" onclick="insertPrompt('Update drone D001 status to maintenance')">Update Drone Status</div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>📊 Assignments</h3>
+                <div class="sidebar-item" onclick="insertPrompt('Show current assignments')">View Assignments</div>
+                <div class="sidebar-item" onclick="insertPrompt('Assign project PRJ001 to Arjun')">Assign Mission</div>
+                <div class="sidebar-item" onclick="insertPrompt('Check for scheduling conflicts')">Check Conflicts</div>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>⚡ Urgent Tasks</h3>
+                <div class="sidebar-item" onclick="insertPrompt('Urgent reassignment needed for PRJ002')">Reassign Mission</div>
+                <div class="sidebar-item" onclick="insertPrompt('Help')">Show Help</div>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="header">
+                <h1>🛸 Skylark Drones Operations Coordinator</h1>
+                <p>AI-Powered Pilot & Drone Assignment Management System</p>
+            </div>
+            
+            <div class="chat-area" id="chatArea">
+                <div class="message agent">
+                    <div class="message-content">
+                        Welcome to the Skylark Drones Operations Coordinator! 👋<br><br>
+                        I can help you with:<br>
+                        • Managing pilot availability & status<br>
+                        • Tracking drone inventory<br>
+                        • Assigning pilots to missions<br>
+                        • Detecting scheduling conflicts<br>
+                        • Handling urgent reassignments<br><br>
+                        What would you like to do?
+                    </div>
+                </div>
+            </div>
+            
+            <div class="input-area">
+                <input type="text" id="messageInput" placeholder="Type your request here..." autocomplete="off">
+                <button id="sendBtn">Send</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatArea = document.getElementById('chatArea');
+        
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+            
+            // Add user message to chat
+            addMessage(message, 'user');
+            messageInput.value = '';
+            
+            // Show loading indicator
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'message agent';
+            loadingDiv.innerHTML = '<div class="message-content"><div class="loading"></div> Processing...</div>';
+            chatArea.appendChild(loadingDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+            
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message })
+                });
+                
+                const data = await response.json();
+                
+                // Remove loading indicator
+                loadingDiv.remove();
+                
+                // Add agent response
+                addMessage(data.response, 'agent');
+            } catch (error) {
+                loadingDiv.remove();
+                addMessage('Sorry, there was an error processing your request.', 'agent');
+            }
+        }
+        
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.innerHTML = `<div class="message-content">${text}</div>`;
+            chatArea.appendChild(messageDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+        
+        function insertPrompt(prompt) {
+            messageInput.value = prompt;
+            messageInput.focus();
+        }
+        
+        // Event listeners
+        sendBtn.addEventListener('click', sendMessage);
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+</html>
